@@ -1,0 +1,6 @@
+{
+  "name": "CampusQueue",
+  "description": "Smart queue and digital token management system for college campus services with real-time tracking, admin controls, analytics, and a public Now Serving display.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

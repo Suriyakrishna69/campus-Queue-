@@ -1,0 +1,488 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ticket-paper: #FFF8EC;
+  --color-ticket-card: #FFFCF5;
+  --color-ticket-ink: #14142B;
+  --color-ticket-muted: #4A4A68;
+  --color-ticket-line: #E0D2B8;
+  --color-board-bg: #101022;
+  --color-board-tile: #1A1A36;
+  --color-board-amber: #FBBF24;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FFF8EC;
+    color: #14142B;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #FFF8EC;
+    color: #14142B;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #14142B;
+    outline-offset: 2px;
+  }
+
+  .display-surface :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #FBBF24;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Ticket paper subtle ruled texture feel */
+.ticket-paper-surface {
+  background-color: #FFFCF5;
+  box-shadow: 0 6px 20px -10px rgba(20, 20, 43, 0.16), 0 1px 3px rgba(20, 20, 43, 0.08);
+}
+
+.ticket-card-surface {
+  background-color: #FFFCF5;
+  box-shadow: 0 4px 14px -8px rgba(20, 20, 43, 0.14), 0 1px 2px rgba(20, 20, 43, 0.06);
+}
+
+/* Ticket perforated divider with semicircular cutout notches */
+.ticket-perforation {
+  position: relative;
+  border-top: 2px dashed var(--ticket-perf-color, #D4C4A5);
+}
+
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--ticket-notch-bg, #FFF8EC);
+  border: 1px solid var(--ticket-notch-border, #D4C4A5);
+  z-index: 2;
+}
+
+.ticket-perforation::before {
+  left: -13px;
+}
+
+.ticket-perforation::after {
+  right: -13px;
+}
+
+/* Small notch variant for compact stubs */
+.ticket-perforation-sm {
+  position: relative;
+  border-top: 2px dashed var(--ticket-perf-color, #D4C4A5);
+}
+
+.ticket-perforation-sm::before,
+.ticket-perforation-sm::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--ticket-notch-bg, #FFF8EC);
+  border: 1px solid var(--ticket-notch-border, #D4C4A5);
+  z-index: 2;
+}
+
+.ticket-perforation-sm::before {
+  left: -9px;
+}
+
+.ticket-perforation-sm::after {
+  right: -9px;
+}
+
+/* Ticket printed feed-out: 3 short printer steps + slight settle bounce (~1.2s) */
+@keyframes ticket-print-feed {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -88%, 0);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(0, -64%, 0);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(0, -61%, 0);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(0, -32%, 0);
+  }
+  56% {
+    opacity: 1;
+    transform: translate3d(0, -29%, 0);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 3%, 0);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, -2.5%, 0);
+  }
+  93% {
+    opacity: 1;
+    transform: translate3d(0, 1%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+.ticket-print-in {
+  animation: ticket-print-feed 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Token digit roll-in one by one after printing */
+@keyframes ticket-digit-roll {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 110%, 0);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -8%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+.ticket-digit-roll {
+  display: inline-block;
+  animation: ticket-digit-roll 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Waiting state: soft light sweeps across the ticket header every 6 seconds */
+@keyframes ticket-header-sheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  5% {
+    opacity: 0.34;
+  }
+  17% {
+    opacity: 0.34;
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+  22%, 100% {
+    opacity: 0;
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+.ticket-waiting-sheen {
+  animation: ticket-header-sheen 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Almost your turn: one-shot bell shake + amber border glow overlay */
+@keyframes bell-shake-once {
+  0% { transform: rotate(0deg); }
+  16% { transform: rotate(16deg); }
+  32% { transform: rotate(-14deg); }
+  48% { transform: rotate(11deg); }
+  64% { transform: rotate(-8deg); }
+  80% { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.bell-shake-once {
+  transform-origin: top center;
+  animation: bell-shake-once 0.65s ease-in-out 1 both;
+  will-change: transform;
+}
+
+@keyframes ticket-near-glow-once {
+  0% {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.012);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+}
+
+.ticket-near-glow-once {
+  animation: ticket-near-glow-once 1.25s ease-out 1 both;
+  will-change: transform, opacity;
+}
+
+/* Called state: 3D ticket flip to green Go-to-Counter face + one pulse */
+.ticket-flip-scene {
+  perspective: 1400px;
+}
+
+.ticket-flipper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transform-style: preserve-3d;
+}
+
+.ticket-flip-face {
+  grid-column: 1;
+  grid-row: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ticket-flip-front {
+  transform: rotateY(0deg);
+}
+
+.ticket-flip-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes ticket-flip-over {
+  0% {
+    transform: rotateY(0deg);
+  }
+  65% {
+    transform: rotateY(186deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+.ticket-flip-animate {
+  animation: ticket-flip-over 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes ticket-called-scale-once {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.ticket-called-one-pulse {
+  animation: ticket-called-scale-once 0.62s ease-out 0.68s 1 both;
+  will-change: transform;
+}
+
+@keyframes ticket-called-halo-once {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  40% {
+    opacity: 0.9;
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+.ticket-called-halo-once {
+  animation: ticket-called-halo-once 0.72s ease-out 0.68s 1 both;
+  will-change: transform, opacity;
+}
+
+/* Station departure board split-flap flip animation */
+@keyframes flap-flip-in {
+  0% {
+    opacity: 0.3;
+    transform: perspective(420px) rotateX(-80deg);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(420px) rotateX(14deg);
+  }
+  80% {
+    transform: perspective(420px) rotateX(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(420px) rotateX(0deg);
+  }
+}
+
+.departure-flap-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1E1E3B 0%, #171730 49%, #0E0E20 50%, #181833 51%, #14142B 100%);
+  border: 1px solid #2D2D54;
+  border-radius: 0.45rem;
+  color: #FBBF24;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform-origin: center center;
+}
+
+.departure-flap-tile::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(5, 5, 16, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.departure-flap-char {
+  position: relative;
+  z-index: 1;
+}
+
+.departure-flap-container {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+
+.departure-flap-row-lg {
+  --flap-gap: clamp(2px, 1cqi, 8px);
+  --flap-tile-w: clamp(
+    1.25rem,
+    calc((100cqi - (var(--flap-count, 7) - 1) * var(--flap-gap)) / var(--flap-count, 7)),
+    5.25rem
+  );
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--flap-gap);
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.departure-flap-tile-lg {
+  width: var(--flap-tile-w);
+  height: calc(var(--flap-tile-w) * 1.44);
+  font-size: calc(var(--flap-tile-w) * 0.72);
+  flex: 0 0 auto;
+}
+
+.departure-flap-animate {
+  animation: flap-flip-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Newly called board row amber highlight */
+@keyframes board-newly-called {
+  0%, 100% {
+    opacity: 0;
+  }
+  20%, 60% {
+    opacity: 1;
+  }
+}
+
+.token-newly-called {
+  position: relative;
+}
+
+.token-newly-called::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 1rem;
+  border: 3px solid rgba(251, 191, 36, 0.65);
+  pointer-events: none;
+  animation: board-newly-called 1.6s ease-in-out 3 both;
+}
+
+/* Sample & Served stamps */
+.sample-stamp {
+  border: 3px solid #B91C1C;
+  color: #991B1B;
+  background-color: rgba(255, 248, 236, 0.9);
+  letter-spacing: 0.14em;
+}
+
+.served-stamp {
+  border: 4px solid #065F46;
+  color: #064E3B;
+  background-color: rgba(236, 253, 245, 0.95);
+  letter-spacing: 0.18em;
+}
+
+/* Subtle horizontal slot above printed ticket */
+.ticket-printer-slot {
+  height: 10px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #14142B 0%, #26264B 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .qr-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-print-area,
+  .qr-print-area * {
+    visibility: visible;
+  }
+  .qr-print-area {
+    border: 1px solid #cbd5e1;
+    box-shadow: none;
+    max-width: 28rem;
+  }
+  .qr-print-area .no-print {
+    display: none !important;
+  }
+}

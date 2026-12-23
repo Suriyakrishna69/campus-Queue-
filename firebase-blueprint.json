@@ -1,0 +1,433 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator email record that students cannot modify.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Lowercase administrator email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional display name for the administrator."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID or email of the admin who added this record."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "addedBy", "addedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "lastLoginAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Campus service offering a managed queue.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 5,
+          "pattern": "^[A-Z]{2,5}$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "avgServiceMinutes": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "code", "description", "avgServiceMinutes", "isActive", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Counter": {
+      "title": "Counter",
+      "description": "Physical or virtual service counter serving a single campus service.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "serviceCode": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[A-Z]{2,5}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "number": {
+          "type": "number"
+        },
+        "isOpen": {
+          "type": "boolean"
+        },
+        "currentTokenId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "currentTokenCode": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "serviceId", "serviceName", "serviceCode", "name", "number", "isOpen", "createdAt", "updatedAt"]
+    },
+    "QueueStats": {
+      "title": "QueueStats",
+      "description": "Public zero-PII queue counter and real-time waiting count document for a service.",
+      "type": "object",
+      "properties": {
+        "serviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "serviceCode": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[A-Z]{2,5}$"
+        },
+        "lastIssuedDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "lastIssuedNumber": {
+          "type": "number"
+        },
+        "lastCalledNumber": {
+          "type": "number"
+        },
+        "waitingCount": {
+          "type": "number"
+        },
+        "waitingNumbers": {
+          "type": "array",
+          "description": "Bounded ordered list of currently waiting token numbers (zero PII, max 200 items)."
+        },
+        "openCounterCount": {
+          "type": "number"
+        },
+        "avgServiceMinutes": {
+          "type": "number"
+        },
+        "recentServiceDurations": {
+          "type": "array",
+          "description": "Rolling last 20 completed service durations in minutes (zero PII)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "serviceId",
+        "serviceName",
+        "serviceCode",
+        "lastIssuedDate",
+        "lastIssuedNumber",
+        "lastCalledNumber",
+        "waitingCount",
+        "waitingNumbers",
+        "openCounterCount",
+        "avgServiceMinutes",
+        "updatedAt"
+      ]
+    },
+    "Token": {
+      "title": "Token",
+      "description": "Individual student digital queue token with lifecycle timestamps.",
+      "type": "object",
+      "properties": {
+        "tokenId": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "serviceCode": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[A-Z]{2,5}$"
+        },
+        "dateKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "number": {
+          "type": "number"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[A-Z]{2,5}-[0-9]{3,5}$"
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "serving", "completed", "skipped", "cancelled"]
+        },
+        "counterId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "counterName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "counterNumber": {
+          "type": "number"
+        },
+        "waitingMinutes": {
+          "type": "number"
+        },
+        "hourOfDay": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "calledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Optional student service rating from 1 to 5 submitted once after completion."
+        },
+        "ratedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "tokenId",
+        "serviceId",
+        "serviceName",
+        "serviceCode",
+        "dateKey",
+        "number",
+        "code",
+        "studentUid",
+        "studentName",
+        "status",
+        "hourOfDay",
+        "createdAt"
+      ]
+    },
+    "ActiveLock": {
+      "title": "ActiveLock",
+      "description": "Per-student, per-service lock enforcing one active token per service per student inside transactions.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenId": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenCode": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[A-Z]{2,5}-[0-9]{3,5}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "serving"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentUid", "serviceId", "tokenId", "tokenCode", "status", "updatedAt"]
+    },
+    "HourlyStats": {
+      "title": "HourlyStats",
+      "description": "Public zero-PII hourly token counts per service for Best Time to Visit.",
+      "type": "object",
+      "properties": {
+        "serviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "totalTokens": {
+          "type": "number"
+        },
+        "counts": {
+          "type": "object",
+          "description": "Map of IST hour keys (h00..h23) to aggregate token counts."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["serviceId", "totalTokens", "counts", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin email allowlist documents keyed by sanitized lowercase email."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles with role restricted to student on self-registration."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Public catalog of campus services (no PII)."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/Counter" },
+      "description": "Public counters showing open/closed state and currently serving token code only (no PII)."
+    },
+    "/queueStats/{serviceId}": {
+      "schema": { "$ref": "#/entities/QueueStats" },
+      "description": "Public real-time queue counts and waiting token numbers per service (no PII)."
+    },
+    "/hourlyStats/{serviceId}": {
+      "schema": { "$ref": "#/entities/HourlyStats" },
+      "description": "Public zero-PII hourly token counts per service for least-busy time guidance."
+    },
+    "/tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/Token" },
+      "description": "Student queue tokens; students read/cancel only their own, rate completed once, admins manage all."
+    },
+    "/activeLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/ActiveLock" },
+      "description": "Atomic per-student-per-service active token lock ({studentUid}_{serviceId})."
+    }
+  }
+}
